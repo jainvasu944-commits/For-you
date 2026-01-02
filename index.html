@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Private Surprise 🌷</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial, sans-serif;}
+body{
+  background:linear-gradient(135deg,#ffd1dc,#ffe6f0);
+  min-height:100vh;
+  text-align:center;
+}
+section{display:none;padding:30px;}
+.active{display:block;}
+button{
+  padding:12px 22px;
+  border:none;
+  border-radius:25px;
+  background:#ff5c8a;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+  margin-top:20px;
+}
+input{
+  padding:10px;
+  border-radius:10px;
+  border:1px solid #ccc;
+  width:200px;
+  text-align:center;
+}
+video{
+  width:100%;
+  max-width:380px;
+  border-radius:15px;
+}
+#cameraBox{position:relative;margin-top:20px;}
+.overlay{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  color:white;
+  font-size:26px;
+  background:rgba(0,0,0,0.5);
+  padding:12px 20px;
+  border-radius:20px;
+}
+
+/* TOOMY BOT */
+#toomy{
+  position:fixed;
+  bottom:15px;
+  left:50%;
+  transform:translateX(-50%);
+  background:white;
+  padding:12px 18px;
+  border-radius:25px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.15);
+  font-size:14px;
+  max-width:90%;
+}
+#toomy span{opacity:0;animation:blink 1.4s infinite;}
+@keyframes blink{50%{opacity:1;}}
+
+/* XO GAME */
+#gameBoard{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  max-width:300px;
+  margin:30px auto;
+}
+.cell{
+  background:white;
+  border-radius:15px;
+  height:90px;
+  font-size:48px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+.result{font-size:22px;margin-top:20px;}
+</style>
+</head>
+
+<body>
+
+<div id="toomy">🤖 Toomy: Hi! I’ll guide you <span>…</span></div>
+
+<!-- PASSWORD -->
+<section id="pass" class="active">
+  <h2>Private Surprise 🔐</h2><br>
+  <input type="password" id="pw" placeholder="Enter password"><br>
+  <button onclick="check()">Unlock</button>
+</section>
+
+<!-- INTRO -->
+<section id="intro">
+  <h2>Hey 🌷</h2><br>
+  <p>
+    I don’t have your photo,<br>
+    so I tried something creative instead 🙂<br><br>
+    This is just a small, respectful surprise.
+  </p>
+  <button onclick="next('camera')">Continue</button>
+</section>
+
+<!-- CAMERA -->
+<section id="camera">
+  <h2>One Small Request 📸</h2><br>
+  <p>
+    I’m not saving anything.<br>
+    This is only for the moment.
+  </p>
+  <button onclick="startCamera()">Allow Camera</button>
+  <div id="cameraBox">
+    <video id="video" autoplay></video>
+    <div class="overlay">🎉 HAPPY BIRTHDAY 🎉</div>
+  </div>
+  <button onclick="next('gameIntro')">Next</button>
+</section>
+
+<!-- GAME INTRO -->
+<section id="gameIntro">
+  <h2>XO Time 🎮</h2>
+  <p>You vs Toomy 🤖</p>
+  <button onclick="startGame()">Start Game</button>
+</section>
+
+<!-- GAME -->
+<section id="game">
+  <h2>Tic Tac Toe</h2>
+  <div id="gameBoard"></div>
+  <div class="result" id="result"></div>
+</section>
+
+<!-- AFTER GAME -->
+<section id="afterGame">
+  <h2>Before you go 🌸</h2><br>
+  <p>
+    I hope this little thing<br>
+    made you smile 🙂<br><br>
+    That was the only reason<br>
+    I made all this.
+  </p>
+  <button onclick="next('end')">Last page →</button>
+</section>
+
+<!-- END -->
+<section id="end">
+  <h2>That’s all 🤍</h2><br>
+  <p>
+    No expectations.<br>
+    No pressure.<br><br>
+    Just wishing you happiness<br>
+    and a beautiful year ahead ✨
+  </p>
+</section>
+
+<script>
+const toomy=document.getElementById("toomy");
+function say(msg){toomy.innerHTML="🤖 Toomy: "+msg+" <span>…</span>";}
+
+function next(id){
+  document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  const m={
+    pass:"Enter the password 🙂",
+    intro:"Take your time 🌷",
+    camera:"Camera is optional 📸",
+    gameIntro:"Try to beat me 😉",
+    game:"Tap a box to play X",
+    afterGame:"That was fun 💛",
+    end:"Thanks for being here 🤍"
+  };
+  say(m[id]||"");
+}
+
+function check(){
+  if(pw.value==="vasu") next('intro');
+  else say("Oops, wrong password 😅");
+}
+
+function startCamera(){
+  navigator.mediaDevices.getUserMedia({video:true})
+  .then(s=>{
+    video.srcObject=s;
+    say("Looking great! Happy Birthday 🎉");
+  })
+  .catch(()=>say("No worries, camera is optional 🙂"));
+}
+
+/* SMART XO */
+let board,cells,gameOver=false;
+
+function startGame(){
+  next('game');
+  board=["","","","","","","","",""];
+  gameOver=false;
+  gameBoard.innerHTML="";
+  result.innerText="";
+  for(let i=0;i<9;i++){
+    let c=document.createElement("div");
+    c.className="cell";
+    c.onclick=()=>move(i,c);
+    gameBoard.appendChild(c);
+  }
+  cells=document.querySelectorAll(".cell");
+}
+
+function move(i,c){
+  if(board[i]||gameOver) return;
+  board[i]="X"; c.innerText="X";
+  if(win("X")) return end("You Win 🎉");
+  if(board.every(v=>v)) return end("Draw 🙂");
+  setTimeout(bot,400);
+}
+
+function bot(){
+  let m=best();
+  board[m]="O"; cells[m].innerText="O";
+  if(win("O")) end("Toomy Wins 🤖");
+}
+
+function best(){
+  const w=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for(let c of w){
+    let v=c.map(i=>board[i]);
+    if(v.filter(x=>x==="O").length==2&&v.includes(""))return c[v.indexOf("")];
+  }
+  for(let c of w){
+    let v=c.map(i=>board[i]);
+    if(v.filter(x=>x==="X").length==2&&v.includes(""))return c[v.indexOf("")];
+  }
+  if(board[4]==="")return 4;
+  return [0,2,6,8].find(i=>board[i]==="")??board.findIndex(v=>v==="");
+}
+
+function win(p){
+  return [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]
+  .some(c=>c.every(i=>board[i]==p));
+}
+
+function end(msg){
+  gameOver=true;
+  result.innerText=msg;
+  say("Good game 😊");
+  setTimeout(()=>next('afterGame'),2000);
+}
+</script>
+
+</body>
+</html>
